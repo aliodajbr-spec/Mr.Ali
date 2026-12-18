@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English with Mr. Ali | منصة الاختبارات والألعاب التفاعلية</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo for Arabic & Fredoka for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F0F9FF;
+      background-image:
+        radial-gradient(#BAE6FD 1.2px, transparent 1.2px),
+        radial-gradient(#E0F2FE 1.2px, #F0F9FF 1.2px);
+      background-size: 38px 38px;
+      background-position: 0 0, 19px 19px;
+      overflow-x: hidden;
+    }
+
+    .font-en {
+      font-family: 'Fredoka', sans-serif;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .card-hover {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 28px -10px rgba(30, 58, 138, 0.18);
+    }
+
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1E3A8A 0%, #0EA5E9 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -6px rgba(14, 165, 233, 0.45);
+      transform: translateY(-2px);
+      border-color: transparent;
+    }
+
+    .subtab-btn.active {
+      background: #1E3A8A;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -4px rgba(30, 58, 138, 0.4);
+    }
+
+    .float-slow {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(-14px); }
+      100% { transform: translateX(0px); }
+    }
+
+    .cloud-drift {
+      animation: cloudDrift 5s ease-in-out infinite;
+    }
+
+    .plane-fly {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop {
+      backdrop-filter: blur(5px);
+    }
+
+    /* Hidden utility for view switching */
+    .view-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification (Never using alert()) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col gap-2 w-[92%] max-w-md items-center"></div>
+
+  <!-- =========================================================
+       TOP HEADER (Visible on all views)
+  ========================================================== -->
+  <header class="bg-gradient-to-l from-slate-900 via-blue-900 to-sky-600 text-white shadow-xl rounded-b-[2rem] relative overflow-hidden">
+    <div class="absolute -top-12 -left-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="absolute -bottom-16 -right-12 w-56 h-56 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-7 relative z-10 text-center">
+      <!-- School Badge -->
+      <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-3 shadow-sm">
+        <span>🏫</span>
+        <span>مدرسة الرفاعي الثانية الابتدائية - أستاذ علي عودة</span>
+      </div>
+
+      <!-- Brand Title -->
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight drop-shadow-sm mb-1">
+        <span class="font-en text-amber-300">English with Mr. Ali</span>
+      </h1>
+      <p class="text-sm sm:text-base text-sky-100 font-semibold">
+        منصة الاختبارات والألعاب التفاعلية — تعلّم واستمتع واجمع أعلى الدرجات!
+      </p>
+
+      <!-- Active Student Info Pill -->
+      <div id="header-student-pill" class="mt-4 hidden inline-flex flex-wrap items-center justify-center gap-2 bg-white/95 text-slate-800 px-4 py-1.5 rounded-full shadow-md text-xs sm:text-sm font-bold">
+        <span>🧑‍🎓 التلميذ: <span id="pill-name" class="text-blue-900"></span></span>
+        <span class="text-slate-300">|</span>
+        <span>الشعبة: <span id="pill-section" class="text-sky-600"></span></span>
+        <button id="edit-student-btn" class="mr-1 px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-extrabold transition cursor-pointer">
+          تغيير
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN WRAPPER
+  ========================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- *******************************************************
+         VIEW 1: HOME DASHBOARD
+    ******************************************************** -->
+    <div id="view-home">
+      <!-- Welcome Banner -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-b-4 border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-4 mb-7">
+        <div class="flex items-center gap-3 text-right">
+          <div class="text-4xl float-slow shrink-0">🚀</div>
+          <div>
+            <p class="font-extrabold text-blue-900 text-base sm:text-lg">أهلاً بكم يا أبطال مدرسة الرفاعي الثانية!</p>
+            <p class="text-xs sm:text-sm text-slate-600 font-medium">اختر صفك واضغط على أي نشاط أو لعبة لتبدأ مباشرة داخل المنصة.</p>
+          </div>
+        </div>
+        <button id="home-student-btn" class="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-l from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-slate-900 font-extrabold rounded-2xl shadow-md transition active:scale-95 text-sm whitespace-nowrap cursor-pointer">
+          🧑‍🎓 تسجيل اسم التلميذ
+        </button>
+      </div>
+
+      <!-- Grade Filter Tabs -->
+      <section class="mb-7">
+        <div class="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="تصفية حسب الصف">
+          <button data-filter="all" class="tab-btn active px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200 shadow-sm cursor-pointer">
+            🌟 الكل
+          </button>
+          <button data-filter="grade1" class="tab-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-500 border border-slate-200 shadow-sm cursor-pointer">
+            الأول <span class="text-[11px] font-semibold text-amber-600">(قريباً)</span>
+          </button>
+          <button data-filter="grade2" class="tab-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-500 border border-slate-200 shadow-sm cursor-pointer">
+            الثاني <span class="text-[11px] font-semibold text-amber-600">(قريباً)</span>
+          </button>
+          <button data-filter="grade3" class="tab-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-white text-blue-900 border border-sky-200 shadow-sm cursor-pointer">
+            الثالث الابتدائي
+          </button>
+          <button data-filter="grade4" class="tab-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-white text-blue-900 border border-sky-200 shadow-sm cursor-pointer">
+            الرابع الابتدائي
+          </button>
+          <button data-filter="grade5" class="tab-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-white text-blue-900 border border-sky-200 shadow-sm cursor-pointer">
+            الخامس الابتدائي
+          </button>
+          <button data-filter="grade6" class="tab-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-500 border border-slate-200 shadow-sm cursor-pointer">
+            السادس <span class="text-[11px] font-semibold text-amber-600">(قريباً)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Cards Grid -->
+      <section id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+
+        <!-- Grade 5 - Active 1: Unit 3 Sports -->
+        <article data-grade="grade5" class="quiz-card card-hover bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-emerald-300 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-24 h-24 bg-emerald-50 rounded-br-full pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-blue-900">
+                الخامس الابتدائي • Unit 3
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                فعّال الآن
+              </span>
+            </div>
+
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-blue-900 to-sky-500 text-white text-3xl flex items-center justify-center shadow-md">
+                ⚽
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+                  الوحدة الثالثة: الرياضات
+                </h2>
+                <p class="font-en text-sm font-semibold text-sky-600">Unit 3: Sports</p>
+              </div>
+            </div>
+
+            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+              10 بطاقات مفردات ناطقة بالصوت، شرح قاعدة (<span class="font-en font-semibold">Play / Go / Do</span>)، لعبة تصنيف تفاعلية، واختبار من 10 أسئلة.
+            </p>
+          </div>
+
+          <button onclick="openSportsModule()" class="relative z-10 w-full py-3 px-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-extrabold text-center shadow-md transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+            <span>دخول الوحدة والاختبار</span>
+            <span>⬅️</span>
+          </button>
+        </article>
+
+        <!-- Grade 5 - Active 2: Airplane Game -->
+        <article data-grade="grade5" class="quiz-card card-hover bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-sky-300 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-24 h-24 bg-sky-50 rounded-br-full pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-blue-900">
+                الخامس الابتدائي • تحدي
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                لعبة تفاعلية
+              </span>
+            </div>
+
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-800 text-white text-3xl flex items-center justify-center shadow-md">
+                ✈️
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+                  لعبة الطائرة التفاعلية
+                </h2>
+                <p class="font-en text-sm font-semibold text-sky-600">Airplane Game</p>
+              </div>
+            </div>
+
+            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+              حلّق بالطائرة واختر الغيمة الصحيحة لأسئلة الرياضة و (<span class="font-en font-semibold">Play / Go / Do</span>) مع نظام نقاط ومحاولات وإرسال النتيجة للمعلم.
+            </p>
+          </div>
+
+          <button onclick="openAirplaneGame()" class="relative z-10 w-full py-3 px-4 rounded-2xl bg-gradient-to-l from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-extrabold text-center shadow-md transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+            <span>ابدأ لعبة الطائرة</span>
+            <span>🛫</span>
+          </button>
+        </article>
+
+        <!-- Grade 3 - Ready -->
+        <article data-grade="grade3" class="quiz-card card-hover bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                الثالث الابتدائي
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                قسم جاهز
+              </span>
+            </div>
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-3xl flex items-center justify-center shadow-md">
+                🧩
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+                  اختبارات الصف الثالث
+                </h2>
+                <p class="font-en text-sm font-semibold text-amber-600">Grade 3 Quizzes</p>
+              </div>
+            </div>
+            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+              هذا القسم مخصص لنشر اختبارات وألعاب الصف الثالث الابتدائي التفاعلية. سيتم تفعيل أول اختبار قريباً.
+            </p>
+          </div>
+          <button disabled class="w-full py-3 px-4 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 font-bold text-center cursor-default">
+            🚀 جاهز لإضافة الاختبارات
+          </button>
+        </article>
+
+        <!-- Grade 4 - Ready -->
+        <article data-grade="grade4" class="quiz-card card-hover bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                الرابع الابتدائي
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                قسم جاهز
+              </span>
+            </div>
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-3xl flex items-center justify-center shadow-md">
+                📚
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+                  اختبارات الصف الرابع
+                </h2>
+                <p class="font-en text-sm font-semibold text-indigo-600">Grade 4 Quizzes</p>
+              </div>
+            </div>
+            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+              هذا القسم مخصص لنشر اختبارات وألعاب الصف الرابع الابتدائي التفاعلية. سيتم تفعيل أول اختبار قريباً.
+            </p>
+          </div>
+          <button disabled class="w-full py-3 px-4 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-center cursor-default">
+            🚀 جاهز لإضافة الاختبارات
+          </button>
+        </article>
+
+        <!-- Grade 1 - Coming Soon -->
+        <article data-grade="grade1" class="quiz-card bg-slate-100 rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-dashed border-slate-300 flex flex-col justify-between opacity-80">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">الأول الابتدائي</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">⏳ قريباً</span>
+            </div>
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-200 text-slate-500 text-3xl flex items-center justify-center">🔤</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-600 leading-snug">اختبارات الصف الأول</h2>
+                <p class="font-en text-sm font-semibold text-slate-400">Grade 1 — Coming Soon</p>
+              </div>
+            </div>
+            <p class="text-slate-500 text-sm leading-relaxed mb-5">يجري تجهيز ألعاب الحروف والكلمات الممتعة لأبطال الصف الأول الابتدائي.</p>
+          </div>
+          <button disabled class="w-full py-3 px-4 rounded-2xl bg-slate-200 text-slate-500 font-bold text-center cursor-not-allowed">قريباً...</button>
+        </article>
+
+        <!-- Grade 2 - Coming Soon -->
+        <article data-grade="grade2" class="quiz-card bg-slate-100 rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-dashed border-slate-300 flex flex-col justify-between opacity-80">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">الثاني الابتدائي</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">⏳ قريباً</span>
+            </div>
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-200 text-slate-500 text-3xl flex items-center justify-center">🎨</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-600 leading-snug">اختبارات الصف الثاني</h2>
+                <p class="font-en text-sm font-semibold text-slate-400">Grade 2 — Coming Soon</p>
+              </div>
+            </div>
+            <p class="text-slate-500 text-sm leading-relaxed mb-5">يجري تجهيز ألعاب تفاعلية مبسطة وممتعة لتلاميذ الصف الثاني الابتدائي.</p>
+          </div>
+          <button disabled class="w-full py-3 px-4 rounded-2xl bg-slate-200 text-slate-500 font-bold text-center cursor-not-allowed">قريباً...</button>
+        </article>
+
+        <!-- Grade 6 - Coming Soon -->
+        <article data-grade="grade6" class="quiz-card bg-slate-100 rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-dashed border-slate-300 flex flex-col justify-between opacity-80 sm:col-span-2">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">السادس الابتدائي</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">⏳ قريباً</span>
+            </div>
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-200 text-slate-500 text-3xl flex items-center justify-center">🎓</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-600 leading-snug">اختبارات الصف السادس الابتدائي</h2>
+                <p class="font-en text-sm font-semibold text-slate-400">Grade 6 — Coming Soon</p>
+              </div>
+            </div>
+            <p class="text-slate-500 text-sm leading-relaxed mb-5">سيتم إطلاق اختبارات شاملة ومراجعات تفاعلية مخصصة لطلبة الصف السادس الابتدائي قريباً.</p>
+          </div>
+          <button disabled class="w-full py-3 px-4 rounded-2xl bg-slate-200 text-slate-500 font-bold text-center cursor-not-allowed">قريباً...</button>
+        </article>
+
+      </section>
+    </div>
+
+    <!-- *******************************************************
+         VIEW 2: UNIT 3 SPORTS MODULE
+    ******************************************************** -->
+    <div id="view-sports" class="view-hidden">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button onclick="goHome()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-blue-900 font-extrabold shadow-sm border border-slate-200 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+          <span>➡️</span>
+          <span>العودة للرئيسية</span>
+        </button>
+        <div class="px-4 py-2 rounded-2xl bg-sky-100 text-blue-900 font-extrabold text-sm sm:text-base">
+          ⚽ <span class="font-en">Unit 3: Sports</span> — الصف الخامس
+        </div>
+      </div>
+
+      <!-- Module Sub-Tabs -->
+      <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+        <button data-subtab="vocab" class="subtab-btn active py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          🔊 المفردات (10)
+        </button>
+        <button data-subtab="grammar" class="subtab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          📖 Play / Go / Do
+        </button>
+        <button data-subtab="sorting" class="subtab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          🎮 لعبة التصنيف
+        </button>
+        <button data-subtab="quiz" class="subtab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          📝 الاختبار (10)
+        </button>
+      </div>
+
+      <!-- SUBTAB 1: VOCABULARY FLASHCARDS -->
+      <section id="subtab-vocab" class="subtab-panel">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-5 text-center">
+          <p class="font-bold text-blue-900 text-sm sm:text-base">اضغط على أي بطاقة رياضة لتسمع نطقها الصحيح باللغة الإنكليزية 🔊</p>
+        </div>
+        <div id="vocab-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- SUBTAB 2: GRAMMAR GUIDE -->
+      <section id="subtab-grammar" class="subtab-panel view-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- PLAY -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border-t-8 border-emerald-500">
+            <div class="text-center mb-4">
+              <span class="font-en text-3xl font-bold text-emerald-600">PLAY</span>
+              <p class="text-sm font-bold text-slate-600 mt-1">للرياضات التي تحتوي على <span class="text-emerald-700">كرة</span> أو فريق ⚽</p>
+            </div>
+            <ul class="space-y-2 text-center font-en font-semibold text-slate-800">
+              <li class="bg-emerald-50 py-2 rounded-xl cursor-pointer hover:bg-emerald-100" onclick="speakWord('play football')">⚽ play football</li>
+              <li class="bg-emerald-50 py-2 rounded-xl cursor-pointer hover:bg-emerald-100" onclick="speakWord('play basketball')">🏀 play basketball</li>
+              <li class="bg-emerald-50 py-2 rounded-xl cursor-pointer hover:bg-emerald-100" onclick="speakWord('play tennis')">🎾 play tennis</li>
+            </ul>
+          </div>
+
+          <!-- GO -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border-t-8 border-sky-500">
+            <div class="text-center mb-4">
+              <span class="font-en text-3xl font-bold text-sky-600">GO</span>
+              <p class="text-sm font-bold text-slate-600 mt-1">للرياضات التي تنتهي بـ <span class="font-en text-sky-700 font-extrabold">-ing</span> 🏃‍♂️</p>
+            </div>
+            <ul class="space-y-2 text-center font-en font-semibold text-slate-800">
+              <li class="bg-sky-50 py-2 rounded-xl cursor-pointer hover:bg-sky-100" onclick="speakWord('go swimming')">🏊 go swimming</li>
+              <li class="bg-sky-50 py-2 rounded-xl cursor-pointer hover:bg-sky-100" onclick="speakWord('go cycling')">🚴 go cycling</li>
+              <li class="bg-sky-50 py-2 rounded-xl cursor-pointer hover:bg-sky-100" onclick="speakWord('go running')">🏃 go running</li>
+              <li class="bg-sky-50 py-2 rounded-xl cursor-pointer hover:bg-sky-100" onclick="speakWord('go rowing')">🚣 go rowing</li>
+            </ul>
+          </div>
+
+          <!-- DO -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border-t-8 border-amber-500">
+            <div class="text-center mb-4">
+              <span class="font-en text-3xl font-bold text-amber-600">DO</span>
+              <p class="text-sm font-bold text-slate-600 mt-1">للرياضات الفردية أو القتالية 🥋</p>
+            </div>
+            <ul class="space-y-2 text-center font-en font-semibold text-slate-800">
+              <li class="bg-amber-50 py-2 rounded-xl cursor-pointer hover:bg-amber-100" onclick="speakWord('do karate')">🥋 do karate</li>
+              <li class="bg-amber-50 py-2 rounded-xl cursor-pointer hover:bg-amber-100" onclick="speakWord('do gymnastics')">🤸 do gymnastics</li>
+              <li class="bg-amber-50 py-2 rounded-xl cursor-pointer hover:bg-amber-100" onclick="speakWord('do boxing')">🥊 do boxing</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBTAB 3: SORTING TAP GAME -->
+      <section id="subtab-sorting" class="subtab-panel view-hidden">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 max-w-2xl mx-auto text-center">
+          <div class="flex items-center justify-between mb-4 text-sm font-bold">
+            <span class="bg-sky-100 text-blue-900 px-3 py-1 rounded-full">البطاقة: <span id="sort-progress">1/10</span></span>
+            <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">النقاط: <span id="sort-score">0</span></span>
+          </div>
+
+          <div id="sort-play-area">
+            <p class="text-slate-600 font-bold mb-3">اختر الفعل الصحيح للرياضة التالية:</p>
+            <div class="bg-gradient-to-br from-blue-50 to-sky-100 border-2 border-sky-200 rounded-3xl py-8 px-4 mb-6 shadow-inner">
+              <div id="sort-emoji" class="text-6xl mb-2">⚽</div>
+              <div id="sort-word" class="font-en text-3xl sm:text-4xl font-extrabold text-blue-900">football</div>
+              <div id="sort-ar" class="text-sm font-bold text-slate-600 mt-1">كرة القدم</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <button onclick="answerSort('play')" class="py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-en text-xl sm:text-2xl font-extrabold shadow-md transition active:scale-95 cursor-pointer">PLAY</button>
+              <button onclick="answerSort('go')" class="py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-en text-xl sm:text-2xl font-extrabold shadow-md transition active:scale-95 cursor-pointer">GO</button>
+              <button onclick="answerSort('do')" class="py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-en text-xl sm:text-2xl font-extrabold shadow-md transition active:scale-95 cursor-pointer">DO</button>
+            </div>
+            <p id="sort-feedback" class="mt-4 font-extrabold text-base min-h-[24px]"></p>
+          </div>
+
+          <div id="sort-result-area" class="hidden py-6">
+            <div class="text-6xl mb-3">🏆</div>
+            <h3 class="text-2xl font-extrabold text-blue-900 mb-2">أحسنت يا بطل!</h3>
+            <p class="text-lg font-bold text-slate-700 mb-5">درجتك في لعبة التصنيف: <span id="sort-final-score" class="text-emerald-600 font-en"></span></p>
+            <button onclick="initSortingGame()" class="px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white font-extrabold rounded-2xl shadow-md transition cursor-pointer">
+              🔄 إعادة اللعبة
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBTAB 4: 10-QUESTION QUIZ -->
+      <section id="subtab-quiz" class="subtab-panel view-hidden">
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 max-w-2xl mx-auto">
+          <div id="quiz-start-screen" class="text-center py-6">
+            <div class="text-6xl mb-3">📝</div>
+            <h2 class="text-2xl font-extrabold text-blue-900 mb-2">اختبار الوحدة الثالثة: الرياضات</h2>
+            <p class="text-slate-600 font-medium mb-6">يتكون الاختبار من 10 أسئلة متنوعة، وستُحفظ درجتك باسمك وتُرسل للمعلم تلقائياً عند الربط.</p>
+            <button onclick="startSportsQuiz()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-extrabold text-lg shadow-lg transition active:scale-95 cursor-pointer">
+              ابدأ الاختبار الآن 🚀
+            </button>
+          </div>
+
+          <div id="quiz-active-screen" class="hidden">
+            <div class="flex items-center justify-between mb-4 text-sm font-bold">
+              <span class="bg-sky-100 text-blue-900 px-3 py-1 rounded-full">السؤال: <span id="quiz-q-num">1</span> / 10</span>
+              <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">النقاط: <span id="quiz-score">0</span></span>
+            </div>
+
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5">
+              <div id="quiz-progress-bar" class="bg-gradient-to-l from-sky-500 to-blue-900 h-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-5 text-center">
+              <div id="quiz-q-emoji" class="text-5xl mb-2">⚽</div>
+              <p id="quiz-q-text" class="font-en text-xl sm:text-2xl font-bold text-slate-800"></p>
+            </div>
+
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="quiz-result-screen" class="hidden text-center py-6">
+            <div id="quiz-result-emoji" class="text-6xl mb-3">🎉</div>
+            <h3 class="text-2xl font-extrabold text-blue-900 mb-2">انتهى الاختبار!</h3>
+            <p class="text-slate-600 font-bold mb-1" id="quiz-result-student"></p>
+            <p class="text-3xl font-extrabold text-emerald-600 font-en my-3"><span id="quiz-final-score"></span> / 10</p>
+            <p id="quiz-sheet-status" class="text-xs font-bold text-slate-500 mb-5"></p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="startSportsQuiz()" class="px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-2xl shadow-md transition cursor-pointer">🔄 إعادة الاختبار</button>
+              <button onclick="goHome()" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-2xl transition cursor-pointer">🏠 الرئيسية</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- *******************************************************
+         VIEW 3: AIRPLANE GAME
+    ******************************************************** -->
+    <div id="view-airplane" class="view-hidden">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <button onclick="goHome()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-blue-900 font-extrabold shadow-sm border border-slate-200 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+          <span>➡️</span>
+          <span>العودة للرئيسية</span>
+        </button>
+        <div class="px-4 py-2 rounded-2xl bg-blue-100 text-blue-900 font-extrabold text-sm sm:text-base">
+          ✈️ <span class="font-en">Airplane Game</span> — تحدي الغيوم
+        </div>
+      </div>
+
+      <!-- Game Arena -->
+      <div class="bg-gradient-to-b from-sky-400 via-sky-300 to-sky-100 rounded-[2rem] shadow-xl border-4 border-white overflow-hidden relative min-h-[460px] flex flex-col justify-between p-4 sm:p-6">
+
+        <!-- HUD -->
+        <div class="flex items-center justify-between gap-2 bg-white/85 backdrop-blur-sm px-4 py-2.5 rounded-2xl shadow-sm z-10 text-sm sm:text-base font-extrabold">
+          <div class="text-blue-900">النقاط: <span id="air-score" class="text-emerald-600 font-en">0</span></div>
+          <div class="text-slate-700">السؤال: <span id="air-qnum" class="font-en">1/8</span></div>
+          <div id="air-lives" class="text-lg tracking-wider" aria-label="المحاولات">❤️❤️❤️</div>
+        </div>
+
+        <!-- Start Screen inside Arena -->
+        <div id="air-start-screen" class="my-auto text-center bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 shadow-lg max-w-md mx-auto z-10">
+          <div class="text-6xl mb-3 float-slow">✈️</div>
+          <h2 class="text-2xl font-extrabold text-blue-900 mb-2">لعبة الطائرة التفاعلية</h2>
+          <p class="text-slate-600 text-sm sm:text-base font-medium mb-6">اقرأ الجملة فوق، واضغط على الغيمة الصحيحة لتطير الطائرة نحوها وتجمع النقاط!</p>
+          <button onclick="startAirplaneGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-extrabold text-lg shadow-md transition active:scale-95 cursor-pointer">
+            إقلاع الآن 🛫
+          </button>
+        </div>
+
+        <!-- Active Play Screen -->
+        <div id="air-play-screen" class="hidden flex-1 flex flex-col justify-between my-4 z-10">
+          <!-- Question Banner -->
+          <div class="bg-white/95 rounded-2xl p-4 shadow-md border-b-4 border-amber-400 text-center max-w-xl mx-auto w-full">
+            <p class="text-xs font-bold text-slate-500 mb-1">اختر الغيمة الصحيحة:</p>
+            <p id="air-question" class="font-en text-xl sm:text-2xl font-extrabold text-blue-900"></p>
+          </div>
+
+          <!-- Plane + Clouds Area -->
+          <div class="my-6 flex flex-col items-center gap-6">
+            <div id="air-plane-sprite" class="text-6xl sm:text-7xl plane-fly drop-shadow-lg select-none">✈️</div>
+
+            <div id="air-clouds" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 w-full max-w-2xl">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="air-result-screen" class="hidden my-auto text-center bg-white/95 backdrop-blur-sm rounded-3xl p-6 sm:p-8 shadow-lg max-w-md mx-auto z-10">
+          <div id="air-res-emoji" class="text-6xl mb-3">🏆</div>
+          <h3 id="air-res-title" class="text-2xl font-extrabold text-blue-900 mb-2">انتهت الرحلة!</h3>
+          <p id="air-res-student" class="text-sm font-bold text-slate-600 mb-1"></p>
+          <p class="text-3xl font-extrabold text-emerald-600 font-en my-3"><span id="air-final-score"></span> / 8</p>
+          <p id="air-sheet-status" class="text-xs font-bold text-slate-500 mb-5"></p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="startAirplaneGame()" class="px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-2xl shadow-md transition cursor-pointer">🔄 العب مجدداً</button>
+            <button onclick="goHome()" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-2xl transition cursor-pointer">🏠 الرئيسية</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="bg-slate-900 text-slate-300 mt-10 py-6 px-4 text-center rounded-t-[2rem]">
+    <div class="max-w-5xl mx-auto flex flex-col items-center gap-3">
+      <p class="text-xs sm:text-sm font-semibold">
+        <span class="font-en text-amber-400">English with Mr. Ali</span> — مدرسة الرفاعي الثانية الابتدائية © <span id="current-year"></span>
+      </p>
+      <button id="open-settings-btn" class="text-xs sm:text-sm text-sky-300 hover:text-white bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-full border border-white/15 transition cursor-pointer">
+        ⚙️ إعدادات المعلم (ربط Google Sheets)
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: STUDENT INFO (Name & Section)
+  ========================================================== -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-900/60 modal-backdrop hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="text-center mb-5">
+        <div class="text-5xl mb-2">🧑‍🎓</div>
+        <h2 class="text-xl font-extrabold text-blue-900">أهلاً بك يا بطل!</h2>
+        <p class="text-sm text-slate-600 font-medium">اكتب اسمك الثلاثي وشعبتك حتى تُحفظ درجتك للمعلم</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1" for="student-name-input">الاسم الثلاثي</label>
+          <input id="student-name-input" type="text" placeholder="مثلاً: محمد علي حسن" class="w-full p-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm sm:text-base font-semibold" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1" for="student-section-input">الشعبة</label>
+          <select id="student-section-input" class="w-full p-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm sm:text-base font-semibold bg-white">
+            <option value="أ">شعبة أ</option>
+            <option value="ب">شعبة ب</option>
+            <option value="ج">شعبة ج</option>
+            <option value="د">شعبة د</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button id="save-student-btn" class="flex-1 py-3 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-extrabold shadow-md transition cursor-pointer">
+          حفظ والمتابعة ✅
+        </button>
+        <button id="close-student-modal" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: TEACHER GOOGLE SHEETS SETTINGS
+  ========================================================== -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 modal-backdrop hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h2 class="text-lg font-extrabold text-blue-900 flex items-center gap-2">
+          <span>⚙️</span>
+          <span>إعدادات المعلم (ربط Google Sheets)</span>
+        </h2>
+        <button id="close-settings-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+        الصق رابط <strong>Google Apps Script Web App URL</strong> الخاص بجدولك هنا، وسيتم إرسال درجات التلاميذ من <strong>الاختبار</strong> و<strong>لعبة الطائرة</strong> تلقائياً بصيغة JSON:
+        <code class="block bg-slate-100 text-slate-800 p-2 rounded-xl mt-2 font-mono text-xs text-left" dir="ltr">{name, grade, activity, score, total, date}</code>
+      </p>
+
+      <label class="block text-sm font-bold text-slate-700 mb-1" for="sheet-url-input">رابط Web App URL</label>
+      <input id="sheet-url-input" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/..../exec" class="w-full p-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-xs sm:text-sm font-mono mb-4" />
+
+      <div class="flex gap-3">
+        <button id="save-settings-btn" class="flex-1 py-3 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold shadow-md transition cursor-pointer">
+          حفظ الرابط 💾
+        </button>
+        <button id="clear-settings-btn" class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition cursor-pointer">
+          مسح
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+  ========================================================== -->
+  <script>
+    // Set current year
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    // LocalStorage Keys
+    const KEY_STUDENT = 'mr_ali_student_info';
+    const KEY_SHEET_URL = 'mr_ali_sheet_url';
+
+    // Pending action after entering student info
+    let pendingAction = null;
+
+    // ---------------------------------------------------------
+    // TOAST HELPER (No alert())
+    // ---------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-5 py-2.5 rounded-2xl shadow-lg font-bold text-sm text-center transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // ---------------------------------------------------------
+    // WEB SPEECH API PRONUNCIATION
+    // ---------------------------------------------------------
+    function speakWord(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      } else {
+        showToast('المتصفح لا يدعم نطق الصوت حالياً', 'error');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // VIEW ROUTER (Single-File SPA)
+    // ---------------------------------------------------------
+    function showView(viewId) {
+      ['view-home', 'view-sports', 'view-airplane'].forEach(id => {
+        document.getElementById(id).classList.toggle('view-hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showView('view-home');
+    }
+
+    // ---------------------------------------------------------
+    // STUDENT INFO MANAGEMENT
+    // ---------------------------------------------------------
+    function getStudent() {
+      try {
+        const raw = localStorage.getItem(KEY_STUDENT);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderStudentPill() {
+      const s = getStudent();
+      const pill = document.getElementById('header-student-pill');
+      if (s && s.name) {
+        document.getElementById('pill-name').textContent = s.name;
+        document.getElementById('pill-section').textContent = s.section || 'أ';
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function openStudentModal(onDone = null) {
+      pendingAction = onDone;
+      const s = getStudent();
+      if (s) {
+        document.getElementById('student-name-input').value = s.name || '';
+        document.getElementById('student-section-input').value = s.section || 'أ';
+      }
+      const modal = document.getElementById('student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('home-student-btn').addEventListener('click', () => openStudentModal());
+    document.getElementById('edit-student-btn').addEventListener('click', () => openStudentModal());
+    document.getElementById('close-student-modal').addEventListener('click', closeStudentModal);
+
+    document.getElementById('save-student-btn').addEventListener('click', () => {
+      const name = document.getElementById('student-name-input').value.trim();
+      const section = document.getElementById('student-section-input').value;
+      if (!name) {
+        showToast('يرجى كتابة الاسم الثلاثي أولاً 😊', 'error');
+        return;
+      }
+      localStorage.setItem(KEY_STUDENT, JSON.stringify({ name, section }));
+      renderStudentPill();
+      closeStudentModal();
+      showToast(`أهلاً بك يا ${name}!`, 'success');
+      if (typeof pendingAction === 'function') {
+        const fn = pendingAction;
+        pendingAction = null;
+        fn();
+      }
+    });
+
+    function ensureStudentThen(fn) {
+      const s = getStudent();
+      if (s && s.name) {
+        fn();
+      } else {
+        openStudentModal(fn);
+      }
+    }
+
+    renderStudentPill();
+
+    // ---------------------------------------------------------
+    // TEACHER GOOGLE SHEETS SETTINGS & SUBMISSION
+    // ---------------------------------------------------------
+    const settingsModal = document.getElementById('settings-modal');
+    document.getElementById('open-settings-btn').addEventListener('click', () => {
+      document.getElementById('sheet-url-input').value = localStorage.getItem(KEY_SHEET_URL) || '';
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+    document.getElementById('close-settings-modal').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      const url = document.getElementById('sheet-url-input').value.trim();
+      localStorage.setItem(KEY_SHEET_URL, url);
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+      showToast('تم حفظ رابط Google Sheets بنجاح ✅', 'success');
+    });
+    document.getElementById('clear-settings-btn').addEventListener('click', () => {
+      localStorage.removeItem(KEY_SHEET_URL);
+      document.getElementById('sheet-url-input').value = '';
+      showToast('تم مسح الرابط', 'info');
+    });
+
+    async function sendScoreToSheet(activity, score, total, statusElId) {
+      const statusEl = document.getElementById(statusElId);
+      const url = localStorage.getItem(KEY_SHEET_URL);
+      const student = getStudent() || { name: 'غير مسجل', section: '-' };
+
+      if (!url) {
+        if (statusEl) statusEl.textContent = 'ℹ️ لم يتم ربط Google Sheets بعد (من إعدادات المعلم أسفل الصفحة).';
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = '⏳ جاري إرسال الدرجة إلى جدول المعلم...';
+
+      const payload = {
+        name: `${student.name} (${student.section})`,
+        grade: 'الخامس الابتدائي',
+        activity: activity,
+        score: score,
+        total: total,
+        date: new Date().toLocaleString('ar-IQ')
+      };
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (statusEl) statusEl.textContent = '✅ تم إرسال درجتك إلى سجل المعلم بنجاح!';
+      } catch (err) {
+        console.error('Sheet Error:', err);
+        if (statusEl) statusEl.textContent = '⚠️ تعذر الإرسال، تأكد من اتصال الإنترنت.';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // HOME GRADE FILTER TABS
+    // ---------------------------------------------------------
+    const filterButtons = document.querySelectorAll('.tab-btn');
+    const quizCards = document.querySelectorAll('.quiz-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        quizCards.forEach(card => {
+          const grade = card.getAttribute('data-grade');
+          card.classList.toggle('hidden', filter !== 'all' && grade !== filter);
+        });
+      });
+    });
+
+    // ---------------------------------------------------------
+    // SPORTS MODULE DATA (10 Sports)
+    // ---------------------------------------------------------
+    const SPORTS_DATA = [
+      { word: 'football', ar: 'كرة القدم', emoji: '⚽', verb: 'play' },
+      { word: 'basketball', ar: 'كرة السلة', emoji: '🏀', verb: 'play' },
+      { word: 'tennis', ar: 'التنس', emoji: '🎾', verb: 'play' },
+      { word: 'swimming', ar: 'السباحة', emoji: '🏊', verb: 'go' },
+      { word: 'cycling', ar: 'ركوب الدراجة', emoji: '🚴', verb: 'go' },
+      { word: 'running', ar: 'الجري', emoji: '🏃', verb: 'go' },
+      { word: 'karate', ar: 'الكاراتيه', emoji: '🥋', verb: 'do' },
+      { word: 'gymnastics', ar: 'الجمباز', emoji: '🤸', verb: 'do' },
+      { word: 'rowing', ar: 'التجديف', emoji: '🚣', verb: 'go' },
+      { word: 'boxing', ar: 'الملاكمة', emoji: '🥊', verb: 'do' }
+    ];
+
+    function openSportsModule() {
+      showView('view-sports');
+      renderVocabCards();
+      initSortingGame();
+    }
+
+    // Sub-tabs inside Sports module
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-subtab');
+        document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.subtab-panel').forEach(p => p.classList.add('view-hidden'));
+        document.getElementById(`subtab-${target}`).classList.remove('view-hidden');
+      });
+    });
+
+    // Render 10 Vocab Flashcards
+    function renderVocabCards() {
+      const grid = document.getElementById('vocab-grid');
+      if (grid.children.length > 0) return;
+      SPORTS_DATA.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'card-hover bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-100 hover:border-sky-300 flex flex-col items-center text-center cursor-pointer active:scale-95';
+        card.onclick = () => speakWord(item.word);
+        card.innerHTML = `
+          <div class="text-5xl mb-2">${item.emoji}</div>
+          <div class="font-en text-base sm:text-lg font-extrabold text-blue-900">${item.word}</div>
+          <div class="text-xs font-bold text-slate-500 mt-0.5">${item.ar}</div>
+          <div class="mt-2 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-600 text-[11px] font-bold">🔊 استمع</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Sorting Game Logic
+    let sortList = [];
+    let sortIdx = 0;
+    let sortScore = 0;
+
+    function initSortingGame() {
+      sortList = [...SPORTS_DATA].sort(() => Math.random() - 0.5);
+      sortIdx = 0;
+      sortScore = 0;
+      document.getElementById('sort-play-area').classList.remove('hidden');
+      document.getElementById('sort-result-area').classList.add('hidden');
+      updateSortUI();
+    }
+
+    function updateSortUI() {
+      const current = sortList[sortIdx];
+      document.getElementById('sort-progress').textContent = `${sortIdx + 1}/${sortList.length}`;
+      document.getElementById('sort-score').textContent = sortScore;
+      document.getElementById('sort-emoji').textContent = current.emoji;
+      document.getElementById('sort-word').textContent = current.word;
+      document.getElementById('sort-ar').textContent = current.ar;
+      document.getElementById('sort-feedback').textContent = '';
+    }
+
+    function answerSort(choice) {
+      const current = sortList[sortIdx];
+      const fb = document.getElementById('sort-feedback');
+      if (choice === current.verb) {
+        sortScore++;
+        fb.textContent = `✅ ممتاز! ${current.verb.toUpperCase()} ${current.word}`;
+        fb.className = 'mt-4 font-extrabold text-base text-emerald-600 min-h-[24px]';
+        speakWord(`${current.verb} ${current.word}`);
+      } else {
+        fb.textContent = `❌ الصحيح هو: ${current.verb.toUpperCase()} ${current.word}`;
+        fb.className = 'mt-4 font-extrabold text-base text-rose-600 min-h-[24px]';
+      }
+      sortIdx++;
+      setTimeout(() => {
+        if (sortIdx < sortList.length) {
+          updateSortUI();
+        } else {
+          document.getElementById('sort-play-area').classList.add('hidden');
+          document.getElementById('sort-result-area').classList.remove('hidden');
+          document.getElementById('sort-final-score').textContent = `${sortScore} / ${sortList.length}`;
+        }
+      }, 900);
+    }
+
+    // 10-Question Sports Quiz
+    const QUIZ_QUESTIONS = SPORTS_DATA.map(s => ({
+      emoji: s.emoji,
+      text: `I _____ ${s.word}.`,
+      answer: s.verb,
+      options: ['play', 'go', 'do', 'watch']
+    }));
+
+    let quizIdx = 0;
+    let quizScore = 0;
+
+    function startSportsQuiz() {
+      ensureStudentThen(() => {
+        quizIdx = 0;
+        quizScore = 0;
+        document.getElementById('quiz-start-screen').classList.add('hidden');
+        document.getElementById('quiz-result-screen').classList.add('hidden');
+        document.getElementById('quiz-active-screen').classList.remove('hidden');
+        renderQuizQuestion();
+      });
+    }
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[quizIdx];
+      document.getElementById('quiz-q-num').textContent = quizIdx + 1;
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+      document.getElementById('quiz-q-emoji').textContent = q.emoji;
+      document.getElementById('quiz-q-text').textContent = q.text;
+
+      const optWrap = document.getElementById('quiz-options');
+      optWrap.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 border-2 border-slate-200 hover:border-sky-400 text-slate-800 font-en text-xl font-bold transition active:scale-95 cursor-pointer';
+        btn.textContent = opt;
+        btn.onclick = () => selectQuizOption(opt, q.answer, btn);
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(choice, correct, btn) {
+      const buttons = document.querySelectorAll('#quiz-options button');
+      buttons.forEach(b => b.disabled = true);
+
+      if (choice === correct) {
+        quizScore++;
+        btn.className = 'py-3.5 px-4 rounded-2xl bg-emerald-500 border-2 border-emerald-600 text-white font-en text-xl font-bold';
+        speakWord(correct);
+      } else {
+        btn.className = 'py-3.5 px-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-white font-en text-xl font-bold';
+      }
+
+      setTimeout(() => {
+        quizIdx++;
+        if (quizIdx < QUIZ_QUESTIONS.length) {
+          renderQuizQuestion();
+        } else {
+          finishSportsQuiz();
+        }
+      }, 750);
+    }
+
+    function finishSportsQuiz() {
+      const s = getStudent() || { name: 'بطل', section: 'أ' };
+      document.getElementById('quiz-active-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+      document.getElementById('quiz-result-student').textContent = `التلميذ: ${s.name} (شعبة ${s.section})`;
+      document.getElementById('quiz-final-score').textContent = quizScore;
+      sendScoreToSheet('اختبار الوحدة الثالثة: الرياضات', quizScore, 10, 'quiz-sheet-status');
+    }
+
+    // ---------------------------------------------------------
+    // AIRPLANE GAME LOGIC
+    // ---------------------------------------------------------
+    const AIR_QUESTIONS = [
+      { q: 'I _____ football. ⚽', options: ['play', 'go', 'do'], answer: 'play' },
+      { q: 'They _____ swimming. 🏊', options: ['play', 'go', 'do'], answer: 'go' },
+      { q: 'He _____ karate. 🥋', options: ['play', 'go', 'do'], answer: 'do' },
+      { q: 'We _____ basketball. 🏀', options: ['play', 'go', 'do'], answer: 'play' },
+      { q: 'She _____ cycling. 🚴', options: ['play', 'go', 'do'], answer: 'go' },
+      { q: 'I _____ gymnastics. 🤸', options: ['play', 'go', 'do'], answer: 'do' },
+      { q: 'They _____ tennis. 🎾', options: ['play', 'go', 'do'], answer: 'play' },
+      { q: 'We _____ rowing. 🚣', options: ['play', 'go', 'do'], answer: 'go' }
+    ];
+
+    let airIdx = 0;
+    let airScore = 0;
+    let airLives = 3;
+
+    function openAirplaneGame() {
+      showView('view-airplane');
+      document.getElementById('air-start-screen').classList.remove('hidden');
+      document.getElementById('air-play-screen').classList.add('hidden');
+      document.getElementById('air-result-screen').classList.add('hidden');
+    }
+
+    function startAirplaneGame() {
+      ensureStudentThen(() => {
+        airIdx = 0;
+        airScore = 0;
+        airLives = 3;
+        document.getElementById('air-start-screen').classList.add('hidden');
+        document.getElementById('air-result-screen').classList.add('hidden');
+        document.getElementById('air-play-screen').classList.remove('hidden');
+        renderAirQuestion();
+      });
+    }
+
+    function renderAirQuestion() {
+      const q = AIR_QUESTIONS[airIdx];
+      document.getElementById('air-score').textContent = airScore;
+      document.getElementById('air-qnum').textContent = `${airIdx + 1}/${AIR_QUESTIONS.length}`;
+      document.getElementById('air-lives').textContent = '❤️'.repeat(airLives) + '🤍'.repeat(3 - airLives);
+      document.getElementById('air-question').textContent = q.q;
+
+      const plane = document.getElementById('air-plane-sprite');
+      plane.style.transform = 'translateX(0px) rotate(0deg)';
+
+      const cloudsWrap = document.getElementById('air-clouds');
+      cloudsWrap.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const cloud = document.createElement('button');
+        cloud.className = 'cloud-drift bg-white/95 hover:bg-amber-50 border-4 border-sky-200 hover:border-amber-400 rounded-full py-5 px-6 shadow-lg font-en text-2xl font-extrabold text-blue-900 transition active:scale-95 cursor-pointer flex items-center justify-center gap-2';
+        cloud.innerHTML = `<span>☁️</span><span>${opt}</span>`;
+        cloud.onclick = () => chooseCloud(opt, q.answer, i, cloud);
+        cloudsWrap.appendChild(cloud);
+      });
+    }
+
+    function chooseCloud(choice, correct, idx, cloudEl) {
+      const clouds = document.querySelectorAll('#air-clouds button');
+      clouds.forEach(c => c.disabled = true);
+
+      const plane = document.getElementById('air-plane-sprite');
+      const tilt = idx === 0 ? 15 : idx === 2 ? -15 : 0;
+      plane.style.transform = `translateY(14px) rotate(${tilt}deg) scale(1.1)`;
+
+      if (choice === correct) {
+        airScore++;
+        cloudEl.className = 'bg-emerald-500 border-4 border-emerald-200 rounded-full py-5 px-6 shadow-lg font-en text-2xl font-extrabold text-white flex items-center justify-center gap-2';
+        showToast('إجابة صحيحة! ✈️🎉', 'success');
+      } else {
+        airLives--;
+        cloudEl.className = 'bg-rose-500 border-4 border-rose-200 rounded-full py-5 px-6 shadow-lg font-en text-2xl font-extrabold text-white flex items-center justify-center gap-2';
+        showToast(`خطأ! الصحيح: ${correct}`, 'error');
+      }
+
+      setTimeout(() => {
+        airIdx++;
+        if (airLives <= 0 || airIdx >= AIR_QUESTIONS.length) {
+          finishAirplaneGame();
+        } else {
+          renderAirQuestion();
+        }
+      }, 850);
+    }
+
+    function finishAirplaneGame() {
+      const s = getStudent() || { name: 'بطل', section: 'أ' };
+      document.getElementById('air-play-screen').classList.add('hidden');
+      document.getElementById('air-result-screen').classList.remove('hidden');
+      document.getElementById('air-res-emoji').textContent = airLives > 0 ? '🏆' : '🛫';
+      document.getElementById('air-res-title').textContent = airLives > 0 ? 'رحلة ناجحة يا بطل!' : 'انتهت المحاولات!';
+      document.getElementById('air-res-student').textContent = `التلميذ: ${s.name} (شعبة ${s.section})`;
+      document.getElementById('air-final-score').textContent = airScore;
+      sendScoreToSheet('لعبة الطائرة التفاعلية', airScore, AIR_QUESTIONS.length, 'air-sheet-status');
+    }
+  </script>
+</body>
+</html>
